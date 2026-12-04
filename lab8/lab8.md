@@ -72,26 +72,31 @@ Przejdź dalej, gdy `/` pokazuje `ProductAPI - Version 1.0 🟢`, `/health` zwra
 
 ## 3. Sprawdź rewizję 2.0 przed skierowaniem do niej ruchu
 
-`-StageOnly` tworzy nową rewizję bez kierowania do niej ruchu pod wspólnym adresem. Po wdrożeniu odczytaj nazwy i adresy rewizji, rozpoznając je po tagach `:1.0` i `:2.0`.
+`-StageOnly` tworzy nową rewizję bez kierowania do niej ruchu pod wspólnym adresem.
 
 ```powershell
 ./deploy-app.ps1 -StudentName $student -Version 2 -StageOnly
 if ($LASTEXITCODE -ne 0) { throw "Wdrożenie 2.0 nie powiodło się." }
-
-az containerapp revision list --name $appName --resource-group $resourceGroup `
-    --query "[?properties.active].{revision:name,image:properties.template.containers[0].image,health:properties.healthState,fqdn:properties.fqdn}" `
-    --output table
 ```
 
-Wstaw rzeczywiste wartości z tabeli. Adres rewizji i wspólny adres aplikacji służą do dwóch różnych pomiarów. Pierwszy pozwala przetestować samą wersję `2.0`. Drugiego użyjesz do pomiarów podziału ruchu.
+Pobierz nazwy i adresy aktywnych rewizji. Poniższe polecenia dobiorą rewizje po tagach obrazów. Bezpośredni adres rewizji służy do sprawdzenia `2.0`, a wspólny adres aplikacji do pomiaru podziału ruchu.
 
 ```powershell
-$oldRevision = "<nazwa rewizji 1.0>"
-$newRevision = "<nazwa rewizji 2.0>"
-$newRevisionFqdn = "<fqdn rewizji 2.0>"
+$candidate = $null
+$revisions = az containerapp revision list --name $appName --resource-group $resourceGroup --query "[?properties.active].{revision:name,image:properties.template.containers[0].image,health:properties.healthState,fqdn:properties.fqdn}" --output json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw "Nie udało się odczytać rewizji." }
+$revisions | Format-Table revision, image, health
+
+$old = $revisions | Where-Object image -like '*/productapi:1.0' | Select-Object -First 1
+$new = $revisions | Where-Object image -like '*/productapi:2.0' | Select-Object -First 1
+$oldRevision = $old.revision
+$newRevision = $new.revision
+$newRevisionFqdn = $new.fqdn
+if (-not $oldRevision -or -not $newRevision -or -not $newRevisionFqdn) {
+    throw "Poczekaj, aż obie rewizje pojawią się na liście, i powtórz ten blok."
+}
 
 Invoke-RestMethod "$appUrl/health" -TimeoutSec 5
-$candidate = $null
 $candidate = Invoke-RestMethod "https://$newRevisionFqdn/health" -TimeoutSec 5 -ErrorAction Stop
 $candidate
 ```
@@ -123,11 +128,13 @@ function Measure-AppVersion {
     $versions | Group-Object | Select-Object Name, Count
 }
 
+if (-not $oldRevision -or -not $newRevision) {
+    throw "Najpierw pobierz nazwy obu rewizji w kroku 3."
+}
 if ($candidate.status -ne 'healthy' -or $candidate.version -ne '2.0') {
     throw "Najpierw potwierdź gotowość rewizji 2.0 w kroku 3."
 }
-az containerapp ingress traffic set --name $appName --resource-group $resourceGroup `
-    --revision-weight "$oldRevision=80" "$newRevision=20"
+az containerapp ingress traffic set --name $appName --resource-group $resourceGroup --revision-weight "${oldRevision}=80" "${newRevision}=20"
 if ($LASTEXITCODE -ne 0) { throw "Zmiana wag nie powiodła się." }
 Show-AppTraffic
 Measure-AppVersion
@@ -136,8 +143,7 @@ Measure-AppVersion
 Jeśli canary działa poprawnie, porównaj pomiar 50/50 z wcześniejszym pomiarem 80/20.
 
 ```powershell
-az containerapp ingress traffic set --name $appName --resource-group $resourceGroup `
-    --revision-weight "$oldRevision=50" "$newRevision=50"
+az containerapp ingress traffic set --name $appName --resource-group $resourceGroup --revision-weight "${oldRevision}=50" "${newRevision}=50"
 if ($LASTEXITCODE -ne 0) { throw "Zmiana wag nie powiodła się." }
 Show-AppTraffic
 Measure-AppVersion
@@ -146,8 +152,7 @@ Measure-AppVersion
 Skieruj cały ruch do wersji 2.0, gdy odpowiedzi z nowej wersji są poprawne. Powtórz pomiar po zastosowaniu zmian.
 
 ```powershell
-az containerapp ingress traffic set --name $appName --resource-group $resourceGroup `
-    --revision-weight "$oldRevision=0" "$newRevision=100"
+az containerapp ingress traffic set --name $appName --resource-group $resourceGroup --revision-weight "${oldRevision}=0" "${newRevision}=100"
 if ($LASTEXITCODE -ne 0) { throw "Zmiana wag nie powiodła się." }
 Show-AppTraffic
 Measure-AppVersion
@@ -156,8 +161,7 @@ Measure-AppVersion
 Jeśli po zmianie wag nowa wersja zwraca błędy, przywróć ruch na działającą wersję `1.0` i potwierdź wynik pod wspólnym adresem. Ten sam krok możesz wykonać jako dodatkowe ćwiczenie po zapisaniu wyniku `0/100`.
 
 ```powershell
-az containerapp ingress traffic set --name $appName --resource-group $resourceGroup `
-    --revision-weight "$oldRevision=100" "$newRevision=0"
+az containerapp ingress traffic set --name $appName --resource-group $resourceGroup --revision-weight "${oldRevision}=100" "${newRevision}=0"
 Invoke-RestMethod "$appUrl/health"
 ```
 
