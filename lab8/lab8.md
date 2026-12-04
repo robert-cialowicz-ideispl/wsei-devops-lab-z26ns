@@ -47,7 +47,7 @@ Obrazy `productapi:1.0` i `productapi:2.0` są dostępne do anonimowego pobrania
 
 ## 2. Wdróż i sprawdź wersję 1.0
 
-Ustaw swój identyfikator małymi literami, np. `s123456`. Skrypt utworzy osobną grupę zasobów i środowisko Container Apps w Twojej subskrypcji.
+Ustaw swój identyfikator małymi literami, np. `s123456`. Skrypt utworzy osobną grupę zasobów i środowisko Container Apps w trybie **Workload Profiles** z wbudowanym profilem **Consumption**. Aplikacja używa trybu **Multiple**, aby obie rewizje mogły jednocześnie otrzymywać ruch. [Profile obciążenia](https://learn.microsoft.com/azure/container-apps/workload-profiles-overview) · [Tryby rewizji](https://learn.microsoft.com/azure/container-apps/revisions)
 
 ```powershell
 $student = "s123456"
@@ -69,6 +69,14 @@ Invoke-RestMethod "$appUrl/api/products"
 ```
 
 Przejdź dalej, gdy `/` pokazuje `ProductAPI - Version 1.0 🟢`, `/health` zwraca `status = healthy` i `version = 1.0`, a `/api/products` zwraca listę produktów. Zapisz adres aplikacji i wyniki trzech testów.
+
+### Jeśli masz już środowisko Express
+
+Błąd `ExpressMultiRevisionModeNotSupported` oznacza, że aplikacja jest kierowana do środowiska **Express**, które obsługuje jedną aktywną rewizję. Do canary potrzebujesz dwóch aktywnych rewizji i podziału ruchu między nimi.
+
+Uruchom `git pull --ff-only` w katalogu `lab8`. Wróć do początku punktu 2, dopisz `-wp` do swojego identyfikatora, np. `s123456-wp`, i wykonaj cały blok ponownie. Dzięki temu nazwy grupy, środowiska i aplikacji będą spójne. Jeśli w regionie brakuje miejsca na kolejne środowisko, wybierz inny region dostępny w Twojej subskrypcji, np. dopisz `-Location swedencentral` do wywołania `deploy-infra.ps1`.
+
+Jeśli chcesz użyć poprzedniego identyfikatora, otwórz swoją grupę Lab 8 w Azure Portal. Usuń wyłącznie własne środowisko **Express**, po sprawdzeniu, że nie ma w nim aplikacji ani zadań. Zaczekaj, aż zniknie z portalu, i ponów punkt 2 z poprzednim identyfikatorem.
 
 ## 3. Sprawdź rewizję 2.0 przed skierowaniem do niej ruchu
 
