@@ -1,5 +1,5 @@
-﻿name: CI Optimized — xAxee
-run-name: "CI Optimized | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
+name: CI Optimized - Hubert Iwan
+run-name: "CI Optimized | Hubert Iwan | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
 
 on:
   push:
