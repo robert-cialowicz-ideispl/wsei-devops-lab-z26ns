@@ -105,7 +105,7 @@ Wspólny adres powinien nadal zwracać wersję `1.0`. Zmień wagi dopiero po uzy
 
 ## 4. Zmierz ruch dla 80/20, 50/50 i 0/100
 
-Skieruj 20% ruchu do wersji `2.0`. Po każdej zmianie zapisz skonfigurowane wagi i wyniki 50 żądań do wspólnego adresu. Każda kropka oznacza jedną odpowiedź. 🟢 to `1.0`, 🔵 to `2.0`, a `×` oznacza błąd HTTP. W małej próbie proporcje mogą odbiegać od wag. W pomiarach 80/20 i 50/50 powinny pojawić się obie wersje.
+Skieruj 20% ruchu do wersji `2.0`. Po każdej zmianie zapisz skonfigurowane wagi i wyniki 100 żądań do wspólnego adresu. Między żądaniami skrypt czeka 100 ms. Każda kropka oznacza jedną odpowiedź. 🟢 to `1.0`, 🔵 to `2.0`, a `×` oznacza błąd HTTP. W małej próbie proporcje mogą odbiegać od wag. W pomiarach 80/20 i 50/50 powinny pojawić się obie wersje.
 
 ```powershell
 function Show-AppTraffic {
@@ -114,7 +114,9 @@ function Show-AppTraffic {
 }
 
 function Measure-AppVersion {
-    $versions = 1..50 | ForEach-Object {
+    $versions = 1..100 | ForEach-Object {
+        if ($_ -gt 1) { Start-Sleep -Milliseconds 100 }
+
         try {
             $health = Invoke-RestMethod "$appUrl/health" -TimeoutSec 5 -ErrorAction Stop
             Write-Host -NoNewline $health.dot
