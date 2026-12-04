@@ -52,12 +52,8 @@ $envExists = az containerapp env show --name $AcaEnv --resource-group $ResourceG
 if ($envExists) {
     Write-Host "[!] Environment juz istnieje" -ForegroundColor DarkYellow
 } else {
-    $createHelp = az containerapp env create --help | Out-String
+    az extension add --name containerapp --upgrade --allow-preview true
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    $modeArgs = @('--enable-workload-profiles', 'false')
-    if ($createHelp -match '--environment-mode\b') {
-        $modeArgs = @('--environment-mode', 'ConsumptionOnly')
-    }
 
     Write-Host "   (To moze potrwac 2-3 minuty...)" -ForegroundColor Gray
     az containerapp env create `
@@ -65,7 +61,7 @@ if ($envExists) {
         --resource-group $ResourceGroup `
         --location $Location `
         --logs-destination none `
-        @modeArgs `
+        --environment-mode ConsumptionOnly `
         --output none
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host "[OK] Environment utworzony" -ForegroundColor Green
