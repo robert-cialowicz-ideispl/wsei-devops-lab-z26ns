@@ -47,7 +47,7 @@ Obrazy `productapi:1.0` i `productapi:2.0` są dostępne do anonimowego pobrania
 
 ## 2. Wdróż i sprawdź wersję 1.0
 
-Ustaw swój identyfikator małymi literami, np. `s123456`. Skrypt utworzy osobną grupę zasobów i środowisko Container Apps w trybie `ConsumptionOnly`. Jeśli pod tym identyfikatorem masz już środowisko Express, użyj nowego identyfikatora, np. `s123456-cons`.
+Ustaw swój identyfikator małymi literami, np. `s123456`. Skrypt infrastruktury aktualizuje rozszerzenie `containerapp` i tworzy środowisko w trybie `ConsumptionOnly`. Jeśli środowisko już istnieje, skrypt sprawdza jego tryb. Do ćwiczenia nadaje się także `WorkloadProfiles`.
 
 ```powershell
 $student = "s123456"
@@ -69,6 +69,13 @@ Invoke-RestMethod "$appUrl/api/products"
 ```
 
 Przejdź dalej, gdy `/` pokazuje `ProductAPI - Version 1.0 🟢`, `/health` zwraca `status = healthy` i `version = 1.0`, a `/api/products` zwraca listę produktów. Zapisz adres aplikacji i wyniki trzech testów.
+
+**Jeśli masz już środowisko Express lub aplikację utworzoną ręcznie**
+
+- Jeśli skrypt wykryje `Express` albo Azure zwróci `ExpressMultiRevisionModeNotSupported`, ustaw w pierwszej linii bloku swój identyfikator z nowym sufiksem, np. `s123456-cons`, i powtórz **cały krok 2**. W ten sposób nazwy grupy, środowiska i aplikacji będą do siebie pasować. Express pozwala uruchomić wersję 1.0 w trybie `single`, ale do pomiaru 80/20 potrzebujesz dwóch aktywnych rewizji pod tym samym adresem.
+- Jeśli limit środowisk w `francecentral` jest wyczerpany, w tym samym bloku dodaj do wywołania `deploy-infra.ps1` parametr `-Location swedencentral` lub wybierz inny region dostępny w Twojej subskrypcji.
+- Jeśli aplikacja działa już w trybie `single` w środowisku `ConsumptionOnly` lub `WorkloadProfiles`, zachowaj identyfikator i powtórz krok 2. Skrypt przełączy istniejącą aplikację na `multiple`.
+- Jeśli Cloud Shell nadal zgłasza `unrecognized arguments: --environment-mode`, powtórz `git pull --ff-only` z kroku 1. Sprawdź wynik `az extension add --name containerapp --upgrade --allow-preview true` i obecność opcji w `az containerapp env create --help | Select-String -SimpleMatch -Pattern '--environment-mode'` przed ponowieniem kroku 2.
 
 ## 3. Sprawdź rewizję 2.0 przed skierowaniem do niej ruchu
 
@@ -178,5 +185,7 @@ Po wysłaniu wiadomości sprawdź nazwę grupy i usuń własną grupę zasobów 
 ```powershell
 az group delete --name $resourceGroup --yes
 ```
+
+Jeśli podczas ćwiczenia użyto drugiego identyfikatora, sprawdź w portalu również grupę z pierwszej próby. Usuń ją, jeśli zawiera wyłącznie Twoje zasoby z tego laboratorium.
 
 [Dokumentacja podziału ruchu między rewizjami](https://learn.microsoft.com/azure/container-apps/traffic-splitting?pivots=azure-cli)

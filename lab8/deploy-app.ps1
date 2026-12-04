@@ -44,8 +44,13 @@ try {
 
 # Sprawdzenie czy Container App istnieje
 Write-Host "`n[2/4] Sprawdzanie Container App: $AppName..." -ForegroundColor Yellow
-$containerApp = az containerapp show --name $AppName --resource-group $ResourceGroup --output json 2>$null | ConvertFrom-Json
+$containerApp = az containerapp list --resource-group $ResourceGroup --query "[?name=='$AppName'] | [0]" --output json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if (-not $containerApp) {
+    if ($StageOnly) {
+        Write-Error "Najpierw wdróż wersję 1.0 zgodnie z krokiem 2."
+        exit 1
+    }
     Write-Host "   [!] Container App nie istnieje, tworzę..." -ForegroundColor Gray
     
     $image = "$AcrLoginServer/$ImageName`:$Version.0"
@@ -63,11 +68,11 @@ if (-not $containerApp) {
         --revisions-mode multiple
     
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "[FAILED] Nie udalo sie utworzyc Container App" -ForegroundColor Red
+        Write-Error "Nie udało się utworzyć aplikacji. Jeśli Azure zgłasza ExpressMultiRevisionModeNotSupported, wróć do kroku 2 i uruchom deploy-infra.ps1, aby sprawdzić tryb środowiska."
         exit 1
     }
     
-    Write-Host "[OK] Container App utworzony (tryb wielorekwizyjny)" -ForegroundColor Green
+    Write-Host "[OK] Container App utworzony (tryb wielu rewizji)" -ForegroundColor Green
     
     # Dla pierwszego deploymentu, nie trzeba robic update
     Write-Host "`n=====================================" -ForegroundColor Cyan
@@ -83,6 +88,21 @@ if (-not $containerApp) {
 }
 
 Write-Host "[OK] Container App juz istnieje" -ForegroundColor Green
+
+if ($containerApp.properties.configuration.activeRevisionsMode -eq 'Single') {
+    Write-Host "Przełączam istniejącą aplikację na tryb wielu rewizji..."
+    az containerapp revision set-mode --name $AppName --resource-group $ResourceGroup --mode multiple --output none
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "Nie udało się włączyć wielu rewizji. Uruchom deploy-infra.ps1 z kroku 2 i sprawdź tryb środowiska."
+        exit 1
+    }
+    $containerApp = az containerapp show --name $AppName --resource-group $ResourceGroup --output json | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+if ($containerApp.properties.configuration.activeRevisionsMode -ne 'Multiple') {
+    Write-Error "Aplikacja $AppName wymaga trybu Multiple do podziału ruchu. Sprawdź jej tryb rewizji w portalu."
+    exit 1
+}
 
 # Aktualizacja Container App
 Write-Host "`n[3/4] Aktualizacja obrazu..." -ForegroundColor Yellow

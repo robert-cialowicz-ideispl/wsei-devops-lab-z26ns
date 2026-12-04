@@ -48,13 +48,13 @@ if ($rgExists -eq "true") {
 
 # Tworzenie Container Apps Environment
 Write-Host "`n[3/3] Tworzenie Container Apps Environment: $AcaEnv..." -ForegroundColor Yellow
-$envExists = az containerapp env show --name $AcaEnv --resource-group $ResourceGroup 2>$null
-if ($envExists) {
-    Write-Host "[!] Environment juz istnieje" -ForegroundColor DarkYellow
-} else {
-    az extension add --name containerapp --upgrade --allow-preview true
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+az extension add --name containerapp --upgrade --allow-preview true
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+$envType = "Microsoft.App/managedEnvironments"
+$envId = az resource list --resource-group $ResourceGroup --resource-type $envType --name $AcaEnv --query "[0].id" --output tsv
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if (-not $envId) {
     Write-Host "   (To moze potrwac 2-3 minuty...)" -ForegroundColor Gray
     az containerapp env create `
         --name $AcaEnv `
@@ -64,8 +64,20 @@ if ($envExists) {
         --environment-mode ConsumptionOnly `
         --output none
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Host "[OK] Environment utworzony" -ForegroundColor Green
 }
+
+# Odczytaj rzeczywisty tryb także po ponownym uruchomieniu skryptu.
+$envInfo = az resource show --resource-group $ResourceGroup --resource-type $envType --name $AcaEnv --api-version 2026-07-01 --query "{mode:properties.environmentMode,state:properties.provisioningState}" --output json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if ($envInfo.mode -eq 'Express') {
+    Write-Error "Środowisko $AcaEnv działa w trybie Express i obsługuje tylko jedną aktywną rewizję. W kroku 2 ustaw nowy identyfikator studenta i powtórz cały blok. Przy wyczerpanym limicie środowisk użyj też -Location z dostępnym regionem."
+    exit 1
+}
+if ($envInfo.mode -notin 'ConsumptionOnly', 'WorkloadProfiles' -or $envInfo.state -ne 'Succeeded') {
+    Write-Error "Nie potwierdzono gotowości środowiska $AcaEnv do Lab 8 (tryb '$($envInfo.mode)', stan '$($envInfo.state)'). Sprawdź zasób w portalu i ponów krok 2."
+    exit 1
+}
+Write-Host "[OK] $AcaEnv ($($envInfo.mode))" -ForegroundColor Green
 
 # Podsumowanie
 Write-Host "`n=====================================" -ForegroundColor Cyan
