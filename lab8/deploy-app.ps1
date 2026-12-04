@@ -2,7 +2,7 @@
 # Lab8 - Application Deployment Script
 # ============================================
 # Skrypt deployuje aplikacje z ACR do istniejacy Container App
-# Użycie: .\deploy-app.ps1 -Version 1 -StudentName "kowalski" -AcrLoginServer "acr.azurecr.io" -AcrUsername "user" -AcrPassword "pass"
+# Użycie: ./deploy-app.ps1 -Version 1 -StudentName "s123456"
 
 param(
     [Parameter(Mandatory=$true)]
@@ -12,14 +12,7 @@ param(
     [Parameter(Mandatory=$true)]
     [string]$StudentName,
     
-    [Parameter(Mandatory=$true)]
-    [string]$AcrLoginServer,
-    
-    [Parameter(Mandatory=$true)]
-    [string]$AcrUsername,
-    
-    [Parameter(Mandatory=$true)]
-    [string]$AcrPassword,
+    [string]$AcrLoginServer = "wseilab8robcial.azurecr.io",
 
     [switch]$StageOnly
 )
@@ -63,9 +56,6 @@ if (-not $containerApp) {
         --resource-group $ResourceGroup `
         --environment $AcaEnv `
         --image $image `
-        --registry-server $AcrLoginServer `
-        --registry-username $AcrUsername `
-        --registry-password $AcrPassword `
         --target-port 8080 `
         --ingress external `
         --min-replicas 1 `

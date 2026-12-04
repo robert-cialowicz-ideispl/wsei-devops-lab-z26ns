@@ -43,32 +43,21 @@ git pull --ff-only
 Set-Location lab8
 ```
 
-Prowadzący przekaże adres wspólnego ACR, nazwę tokena i hasło do pobrania obrazów `productapi:1.0` i `productapi:2.0`.
+Obrazy `productapi:1.0` i `productapi:2.0` są dostępne do anonimowego pobrania ze wspólnego ACR `wseilab8robcial.azurecr.io`. Skrypt wdrożeniowy ma już wpisany adres rejestru.
 
 ## 2. Wdróż i sprawdź wersję 1.0
 
-Ustaw swój identyfikator małymi literami, np. `s123456`, i wpisz dane ACR przekazane przez prowadzącego. Skrypt utworzy osobną grupę zasobów i środowisko Container Apps w Twojej subskrypcji.
+Ustaw swój identyfikator małymi literami, np. `s123456`. Skrypt utworzy osobną grupę zasobów i środowisko Container Apps w Twojej subskrypcji.
 
 ```powershell
 $student = "s123456"
 $resourceGroup = "rg-$student-lab8"
 $appName = "productapi-$student"
 
-$registryHost = Read-Host "Adres rejestru ACR, np. labregistry.azurecr.io"
-$registryUser = Read-Host "Nazwa tokena ACR"
-$registryPassword = Read-Host "Hasło tokena ACR" -MaskInput
-
 ./deploy-infra.ps1 -StudentName $student
 if ($LASTEXITCODE -ne 0) { throw "Przygotowanie infrastruktury nie powiodło się." }
 
-$deploy = @{
-    StudentName   = $student
-    AcrLoginServer = $registryHost
-    AcrUsername   = $registryUser
-    AcrPassword   = $registryPassword
-}
-
-./deploy-app.ps1 @deploy -Version 1
+./deploy-app.ps1 -StudentName $student -Version 1
 if ($LASTEXITCODE -ne 0) { throw "Wdrożenie 1.0 nie powiodło się." }
 
 $fqdn = az containerapp show --name $appName --resource-group $resourceGroup `
@@ -86,7 +75,7 @@ Przejdź dalej, gdy `/` pokazuje `ProductAPI - Version 1.0 🟢`, `/health` zwra
 `-StageOnly` tworzy nową rewizję bez kierowania do niej ruchu pod wspólnym adresem. Po wdrożeniu odczytaj nazwy i adresy rewizji, rozpoznając je po tagach `:1.0` i `:2.0`.
 
 ```powershell
-./deploy-app.ps1 @deploy -Version 2 -StageOnly
+./deploy-app.ps1 -StudentName $student -Version 2 -StageOnly
 if ($LASTEXITCODE -ne 0) { throw "Wdrożenie 2.0 nie powiodło się." }
 
 az containerapp revision list --name $appName --resource-group $resourceGroup `
@@ -176,7 +165,7 @@ Invoke-RestMethod "$appUrl/health"
 
 Zrób zrzut ekranu z wynikami testów `/`, `/health` i `/api/products` dla `1.0` oraz pomiarami dla podziałów 80/20, 50/50 i 0/100. Jeśli wyniki nie mieszczą się na jednym ekranie, zrób kilka zrzutów. Przy 100% ruchu na `2.0` wszystkie udane odpowiedzi powinny pokazywać `2.0`. Podaj liczbę błędów HTTP, jeśli wystąpiły.
 
-Wyślij zrzuty i adres aplikacji prowadzącemu w Microsoft Teams. Przed wysłaniem upewnij się, że na zrzutach nie ma danych logowania do ACR.
+Wyślij zrzuty i adres aplikacji prowadzącemu w Microsoft Teams.
 
 Po wysłaniu wiadomości sprawdź nazwę grupy i usuń własną grupę zasobów utworzoną do Lab 8.
 
