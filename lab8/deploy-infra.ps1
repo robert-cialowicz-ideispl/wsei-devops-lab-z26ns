@@ -48,45 +48,19 @@ if ($rgExists -eq "true") {
 
 # Tworzenie Container Apps Environment
 Write-Host "`n[3/3] Tworzenie Container Apps Environment: $AcaEnv..." -ForegroundColor Yellow
-$environment = az containerapp env show --name $AcaEnv --resource-group $ResourceGroup --output json 2>$null |
-    ConvertFrom-Json
-$environmentExists = [bool]$environment
-if (-not $environmentExists) {
-    $createHelp = az containerapp env create --help | Out-String
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-    if ($createHelp -match '--environment-mode\b') {
-        $modeArgs = @('--environment-mode', 'WorkloadProfiles')
-    } elseif ($createHelp -match '--enable-workload-profiles\b') {
-        $modeArgs = @('--enable-workload-profiles', 'true')
-    } else {
-        Write-Error "Zaktualizuj rozszerzenie Container Apps: az extension add --name containerapp --upgrade"
-        exit 1
-    }
-
+$envExists = az containerapp env show --name $AcaEnv --resource-group $ResourceGroup 2>$null
+if ($envExists) {
+    Write-Host "[!] Environment juz istnieje" -ForegroundColor DarkYellow
+} else {
     Write-Host "   (To moze potrwac 2-3 minuty...)" -ForegroundColor Gray
-    $environment = az containerapp env create `
+    az containerapp env create `
         --name $AcaEnv `
         --resource-group $ResourceGroup `
         --location $Location `
-        @modeArgs `
         --logs-destination none `
-        --output json | ConvertFrom-Json
+        --environment-mode ConsumptionOnly `
+        --output none
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    if (-not $environment) {
-        Write-Error "Nie udało się potwierdzić utworzenia środowiska $AcaEnv."
-        exit 1
-    }
-}
-
-if ($environment.properties.environmentMode -eq 'Express') {
-    Write-Error "Środowisko $AcaEnv działa w trybie Express. Lab 8 wymaga wielu aktywnych rewizji. Utwórz środowisko Workload Profiles z nowym identyfikatorem, np. $StudentName-wp. Zobacz punkt 2 instrukcji Lab 8."
-    exit 1
-}
-
-if ($environmentExists) {
-    Write-Host "[!] Environment juz istnieje" -ForegroundColor DarkYellow
-} else {
     Write-Host "[OK] Environment utworzony" -ForegroundColor Green
 }
 
