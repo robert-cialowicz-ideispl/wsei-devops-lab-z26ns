@@ -1,17 +1,17 @@
 name: CI
-run-name: "CI | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
+run-name: "CI | Analiza | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/ci.yml'
-      - '.github/workflows/ci-optimized.yml'
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/ci-optimized.yml"
   pull_request:
     branches: [main]
     paths:
-      - '.github/workflows/ci.yml'
-      - '.github/workflows/ci-optimized.yml'
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/ci-optimized.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
