@@ -32,6 +32,12 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
+      - name: Cache NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('lab5/sample-ci/backend/**/*.csproj') }}
+
       - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
 
       - run: dotnet build lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release --no-restore
@@ -44,6 +50,8 @@ jobs:
         with:
           name: backend-publish
           path: ${{ runner.temp }}/productapi
+          if-no-files-found: error
+          retention-days: 7
 
   frontend:
     name: Frontend
@@ -58,6 +66,8 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+          cache: npm
+          cache-dependency-path: lab5/sample-ci/frontend/package-lock.json
 
       - run: npm ci
 
@@ -69,3 +79,6 @@ jobs:
         with:
           name: frontend-dist
           path: lab5/sample-ci/frontend/dist
+          if-no-files-found: error
+          retention-days: 7
+
