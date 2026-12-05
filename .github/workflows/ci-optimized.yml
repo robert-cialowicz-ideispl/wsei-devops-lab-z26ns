@@ -105,7 +105,6 @@ jobs:
 
   frontend-build:
     name: Frontend - build
-    needs: frontend-test
     runs-on: ubuntu-24.04
     defaults:
       run:
