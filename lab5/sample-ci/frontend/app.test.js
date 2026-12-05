@@ -9,7 +9,7 @@ describe('Product Manager App', () => {
 
         const products = [
             { name: 'Laptop', price: 999.99 },
-            { name: 'Mysz', price: 29.99 }
+            { name: 'Mouse', price: 29.99 }
         ];
 
         // Mock the displayProducts function
