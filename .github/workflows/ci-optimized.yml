@@ -30,10 +30,9 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
-      - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
-      - run: dotnet build lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
-      - run: dotnet test lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
-      - run: dotnet publish lab5/sample-ci/backend/ProductApi/ProductApi.csproj --configuration Release --output ${{ runner.temp }}/productapi
+      - run: dotnet build lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release --no-restore
+      - run: dotnet test lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release --no-build
+      - run: dotnet publish lab5/sample-ci/backend/ProductApi/ProductApi.csproj --configuration Release --output ${{ runner.temp }}/productapi --no-build
       - uses: actions/upload-artifact@v7
         with:
           name: backend-publish
