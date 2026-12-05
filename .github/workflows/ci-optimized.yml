@@ -21,7 +21,40 @@ permissions:
   contents: read
 
 jobs:
-   backend-publish:
+  # backend-restore:
+  #   name: Backend - restore
+  #   runs-on: ubuntu-24.04
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - uses: actions/setup-dotnet@v6
+  #       with:
+  #         dotnet-version: 8.0.x
+  #     - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
+
+  # backend-build:
+  #   name: Backend - build
+  #   needs: backend-restore
+  #   runs-on: ubuntu-24.04
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - uses: actions/setup-dotnet@v6
+  #       with:
+  #         dotnet-version: 8.0.x
+  #     - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
+  #     - run: dotnet build lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
+
+  # backend-test:
+  #   name: Backend - test
+  #   needs: backend-build
+  #   runs-on: ubuntu-24.04
+  #   steps:
+  #     - uses: actions/checkout@v7
+  #     - uses: actions/setup-dotnet@v6
+  #       with:
+  #         dotnet-version: 8.0.x
+  #     - run: dotnet test lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
+
+  backend-publish:
     name: Backend - publish
     needs: backend-test
     runs-on: ubuntu-24.04
