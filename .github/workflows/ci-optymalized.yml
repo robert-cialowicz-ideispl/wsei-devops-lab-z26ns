@@ -1,5 +1,5 @@
 name: CI Optimized - DominikPodraza
-run-name: "CI Optimized  | analiza | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
+run-name: "CI Optimized | analiza | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
 
 on:
   push:
@@ -41,6 +41,9 @@ jobs:
   frontend:
     name: Frontend
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: lab5/sample-ci/frontend
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -54,4 +57,3 @@ jobs:
         with:
           name: frontend-dist
           path: lab5/sample-ci/frontend/dist
-
