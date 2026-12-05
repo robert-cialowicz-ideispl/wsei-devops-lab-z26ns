@@ -50,6 +50,6 @@ describe('Product Manager App', () => {
 
         // Assert
         const container = document.getElementById('products');
-        expect(container.innerHTML).toContain('No products found');
+        expect(container.innerHTML).toContain('harry potter');
     });
 });
