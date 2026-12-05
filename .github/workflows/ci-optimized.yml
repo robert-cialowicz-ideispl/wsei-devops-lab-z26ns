@@ -31,17 +31,17 @@ jobs:
   #         dotnet-version: 8.0.x
   #     - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
 
-  # backend-build:
-  #   name: Backend - build
-  #   needs: backend-restore
-  #   runs-on: ubuntu-24.04
-  #   steps:
-  #     - uses: actions/checkout@v7
-  #     - uses: actions/setup-dotnet@v6
-  #       with:
-  #         dotnet-version: 8.0.x
-  #     - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
-  #     - run: dotnet build lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
+  backend-build:
+    name: Backend - build
+    needs: backend-restore
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
+      - run: dotnet build lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
 
   # backend-test:
   #   name: Backend - test
@@ -56,14 +56,13 @@ jobs:
 
   backend-publish:
     name: Backend - publish
+    needs: Backend - build
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
-      - run: dotnet restore lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj
-      - run: dotnet build lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
       - run: dotnet test lab5/sample-ci/backend/ProductApi.Tests/ProductApi.Tests.csproj --configuration Release
       - run: dotnet publish lab5/sample-ci/backend/ProductApi/ProductApi.csproj --configuration Release --output ${{ runner.temp }}/productapi
       - uses: actions/upload-artifact@v7
@@ -71,7 +70,7 @@ jobs:
           name: backend-publish
           path: ${{ runner.temp }}/productapi
 
-  frontend-install-test:
+  frontend-install:
     name: Frontend - install
     runs-on: ubuntu-24.04
     defaults:
