@@ -14,7 +14,7 @@ describe('Product Manager App', () => {
 
         // Mock the displayProducts function
         const displayProducts = (products) => {
-            const container = document.getElementById('nic');
+            const container = document.getElementById('products');
             container.innerHTML = products.map(product => `
                 <div class="product-item">
                     <strong>${product.name}</strong> - $${product.price.toFixed(2)}
