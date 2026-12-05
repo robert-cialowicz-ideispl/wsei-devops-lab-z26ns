@@ -118,3 +118,4 @@ jobs:
         with:
           name: frontend-dist
           path: lab5/sample-ci/frontend/dist
+# Lab 5 - 64406 - CI analysis
