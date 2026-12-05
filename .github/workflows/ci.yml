@@ -1,5 +1,5 @@
-name: CI
-run-name: "CI | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
+name: CI 
+run-name: "CI | analiza | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
 
 on:
   push:
