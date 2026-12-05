@@ -56,7 +56,6 @@ jobs:
 
   backend-publish:
     name: Backend - publish
-    # needs: backend-test
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
