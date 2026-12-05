@@ -41,6 +41,7 @@ jobs:
           name: frontend-dist
           path: lab5/sample-ci/frontend/dist
 
+
   backend:
     name: Backend
     runs-on: ubuntu-24.04
