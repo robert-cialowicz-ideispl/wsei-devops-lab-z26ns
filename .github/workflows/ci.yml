@@ -1,4 +1,4 @@
-name: CI
+name: "CI | analiza"
 run-name: "CI | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
 
 on:
