@@ -1,4 +1,4 @@
-name: CI Optimized — twoj-login
+name: CI Optimized — catchychoruses
 run-name: "CI Optimized | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
 
 on:
