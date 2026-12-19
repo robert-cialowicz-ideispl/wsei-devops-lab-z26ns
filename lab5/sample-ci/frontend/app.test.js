@@ -30,6 +30,7 @@ describe('Product Manager App', () => {
         expect(container.innerHTML).toContain('Laptop');
         expect(container.innerHTML).toContain('999.99');
         expect(container.innerHTML).toContain('Mouse');
+        //expect(container.innerHTML).toContain('HMMMM'); // Celowo błędne !
         expect(container.innerHTML).toContain('29.99');
     });
 
