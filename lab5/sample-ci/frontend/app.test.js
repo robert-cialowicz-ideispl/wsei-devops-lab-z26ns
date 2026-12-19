@@ -8,7 +8,7 @@ describe('Product Manager App', () => {
         document.body.innerHTML = '<div id="products"></div>';
 
         const products = [
-            { name: 'Laptop', price: 999.99 },
+            { name: 'Laptop', price: 999999.99 },
             { name: 'Mouse', price: 29.99 }
         ];
 
