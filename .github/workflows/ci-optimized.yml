@@ -1,4 +1,4 @@
-name: CI Optimized — PiotrSierantWESI
+name: CI Optimized — PiotrSierantWSEI
 run-name: "CI Optimized | ${{ github.head_ref || github.ref_name }} | @${{ github.actor }}"
 
 on:
